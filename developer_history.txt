@@ -5,3 +5,4 @@ Log Entry #3 - 2026-05-09T12:01:16+05:30 - feat: design landing page navigation 
 Log Entry #4 - 2026-05-09T17:51:33+05:30 - fix: resolve CORS issues between frontend and backend
 Log Entry #5 - 2026-05-09T22:56:10+05:30 - feat: add database seeding script for vehicle models
 Log Entry #6 - 2026-05-10T03:53:45+05:30 - feat: implement login validation with JWT
+Log Entry #7 - 2026-05-10T08:20:25+05:30 - refactor: modularize API route definitions
