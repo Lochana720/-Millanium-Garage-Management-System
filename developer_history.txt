@@ -33,3 +33,4 @@ Log Entry #31 - 2026-05-15T01:30:10+05:30 - feat: create job sheet creation logi
 Log Entry #32 - 2026-05-15T05:17:22+05:30 - fix: user profile photo uploading limits and check
 Log Entry #33 - 2026-05-15T11:33:38+05:30 - docs: write deployment checklists for production env
 Log Entry #34 - 2026-05-15T15:42:40+05:30 - feat: design admin dashboard analytics and charts
+Log Entry #35 - 2026-05-15T21:01:16+05:30 - fix: correct price calculation on invoice PDF generation
