@@ -35,3 +35,4 @@ Log Entry #33 - 2026-05-15T11:33:38+05:30 - docs: write deployment checklists fo
 Log Entry #34 - 2026-05-15T15:42:40+05:30 - feat: design admin dashboard analytics and charts
 Log Entry #35 - 2026-05-15T21:01:16+05:30 - fix: correct price calculation on invoice PDF generation
 Log Entry #36 - 2026-05-16T00:42:08+05:30 - feat: add system log files rotator implementation
+Log Entry #37 - 2026-05-16T07:01:06+05:30 - refactor: abstract helper methods in backend controllers
