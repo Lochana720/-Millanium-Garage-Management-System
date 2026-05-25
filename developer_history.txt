@@ -84,3 +84,4 @@ Log Entry #82 - 2026-05-25T02:57:59+05:30 - docs: complete README structure and 
 Log Entry #83 - 2026-05-25T09:15:14+05:30 - feat: set up MongoDB Atlas connection and configuration
 Log Entry #84 - 2026-05-25T13:23:21+05:30 - feat: create user model and auth controller
 Log Entry #85 - 2026-05-25T18:28:45+05:30 - feat: design landing page navigation and layout
+Log Entry #86 - 2026-05-25T22:54:20+05:30 - fix: resolve CORS issues between frontend and backend
