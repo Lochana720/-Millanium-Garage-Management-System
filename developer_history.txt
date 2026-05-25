@@ -85,3 +85,4 @@ Log Entry #83 - 2026-05-25T09:15:14+05:30 - feat: set up MongoDB Atlas connectio
 Log Entry #84 - 2026-05-25T13:23:21+05:30 - feat: create user model and auth controller
 Log Entry #85 - 2026-05-25T18:28:45+05:30 - feat: design landing page navigation and layout
 Log Entry #86 - 2026-05-25T22:54:20+05:30 - fix: resolve CORS issues between frontend and backend
+Log Entry #87 - 2026-05-26T02:05:23+05:30 - feat: add database seeding script for vehicle models
