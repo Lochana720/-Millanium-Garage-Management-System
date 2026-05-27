@@ -94,3 +94,4 @@ Log Entry #92 - 2026-05-27T03:41:15+05:30 - feat: add role-based access control 
 Log Entry #93 - 2026-05-27T08:08:44+05:30 - feat: create inventory database schema for spare parts
 Log Entry #94 - 2026-05-27T11:24:54+05:30 - style: customize dashboard layout with modern sidebar
 Log Entry #95 - 2026-05-27T18:24:18+05:30 - feat: create invoice schema and auto-generation helper
+Log Entry #96 - 2026-05-27T21:21:04+05:30 - fix: token renewal and expiration handling logic
