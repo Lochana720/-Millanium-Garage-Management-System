@@ -98,3 +98,4 @@ Log Entry #96 - 2026-05-27T21:21:04+05:30 - fix: token renewal and expiration ha
 Log Entry #97 - 2026-05-28T03:14:01+05:30 - test: write unit tests for customer creation API
 Log Entry #98 - 2026-05-28T07:46:12+05:30 - feat: design service tracking progress bar in React
 Log Entry #99 - 2026-05-28T12:10:24+05:30 - feat: implement email configuration for status alerts
+Log Entry #100 - 2026-05-28T16:12:15+05:30 - fix: password reset email link formatting and path
