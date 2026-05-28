@@ -1,0 +1,177 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Box, Typography, CircularProgress, Table, TableHead, TableRow, TableCell, TableBody,
+  IconButton, Tooltip, Dialog, DialogTitle, DialogContent, TextField, DialogActions, Button
+} from '@mui/material';
+import { Edit, Delete } from '@mui/icons-material';
+import DashboardLayout from '../../components/layouts/DashboardLayout';
+import { vehicleAPI } from '../../services/api';
+
+const initialForm = { make: '', model: '', year: '', licensePlate: '', vin: '', color: '', mileage: '', notes: '' };
+
+const AdminVehiclesPage = () => {
+  const [vehicles, setVehicles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [openDialog, setOpenDialog] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [form, setForm] = useState(initialForm);
+  const [selectedId, setSelectedId] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const fetchVehicles = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await vehicleAPI.getAll();
+      setVehicles(res.data);
+    } catch (err) {
+      console.error('Failed to fetch vehicles', err);
+      setError('Failed to load vehicles');
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchVehicles(); }, []);
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this vehicle?')) return;
+    try {
+      await vehicleAPI.remove(id);
+      await fetchVehicles();
+    } catch (err) {
+      console.error('Failed to delete vehicle', err);
+      setError('Failed to delete vehicle');
+    }
+  };
+
+  const handleOpenDialog = (vehicle) => {
+    if (vehicle) {
+      setForm({
+        make: vehicle.make || '',
+        model: vehicle.model || '',
+        year: vehicle.year || '',
+        licensePlate: vehicle.licensePlate || vehicle.registration || '',
+        vin: vehicle.vin || '',
+        color: vehicle.color || '',
+        mileage: vehicle.mileage || '',
+        notes: vehicle.notes || ''
+      });
+      setEditMode(true);
+      setSelectedId(vehicle._id);
+    } else {
+      setForm(initialForm);
+      setEditMode(false);
+      setSelectedId(null);
+    }
+    setOpenDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setOpenDialog(false);
+    setForm(initialForm);
+    setEditMode(false);
+    setSelectedId(null);
+  };
+
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const payload = {
+        make: form.make,
+        model: form.model,
+        year: Number(form.year),
+        licensePlate: form.licensePlate,
+        vin: form.vin,
+        color: form.color,
+        mileage: form.mileage ? Number(form.mileage) : 0,
+        notes: form.notes
+      };
+
+      if (editMode && selectedId) {
+        await vehicleAPI.update(selectedId, payload);
+      }
+      await fetchVehicles();
+      handleCloseDialog();
+    } catch (err) {
+      console.error('Failed to save vehicle', err);
+      setError('Failed to save vehicle');
+    }
+    setSaving(false);
+  };
+
+  return (
+    <DashboardLayout title="Vehicles (Admin)">
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+        <Typography variant="h5" fontWeight={700}>All Vehicles</Typography>
+      </Box>
+
+      {loading ? (
+        <Box display="flex" justifyContent="center" alignItems="center" minHeight={200}><CircularProgress /></Box>
+      ) : error ? (
+        <Typography color="error">{error}</Typography>
+      ) : (
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>Owner</TableCell>
+              <TableCell>Make</TableCell>
+              <TableCell>Model</TableCell>
+              <TableCell>Year</TableCell>
+              <TableCell>License Plate</TableCell>
+              <TableCell>VIN</TableCell>
+              <TableCell>Color</TableCell>
+              <TableCell>Mileage</TableCell>
+              <TableCell>Notes</TableCell>
+              <TableCell align="right">Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {vehicles.map((v) => (
+              <TableRow key={v._id}>
+                <TableCell>
+                  {v.owner ? `${v.owner.firstName} ${v.owner.lastName}` : '—'}
+                  {v.owner && v.owner.email ? (<div style={{ fontSize: 12, color: '#666' }}><a href={`mailto:${v.owner.email}`}>{v.owner.email}</a></div>) : null}
+                </TableCell>
+                <TableCell>{v.make}</TableCell>
+                <TableCell>{v.model}</TableCell>
+                <TableCell>{v.year}</TableCell>
+                <TableCell>{v.licensePlate || v.registration}</TableCell>
+                <TableCell>{v.vin}</TableCell>
+                <TableCell>{v.color}</TableCell>
+                <TableCell>{v.mileage}</TableCell>
+                <TableCell>{v.notes}</TableCell>
+                <TableCell align="right">
+                  <Tooltip title="Edit"><IconButton size="small" onClick={() => handleOpenDialog(v)}><Edit fontSize="small"/></IconButton></Tooltip>
+                  <Tooltip title="Delete"><IconButton size="small" color="error" onClick={() => handleDelete(v._id)}><Delete fontSize="small"/></IconButton></Tooltip>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+
+      <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="xs" fullWidth>
+        <DialogTitle>{editMode ? 'Edit Vehicle' : 'Vehicle'}</DialogTitle>
+        <DialogContent>
+          <TextField margin="dense" label="Make" name="make" value={form.make} onChange={handleChange} fullWidth required />
+          <TextField margin="dense" label="Model" name="model" value={form.model} onChange={handleChange} fullWidth required />
+          <TextField margin="dense" label="Year" name="year" value={form.year} onChange={handleChange} fullWidth required type="number" />
+          <TextField margin="dense" label="License Plate" name="licensePlate" value={form.licensePlate} onChange={handleChange} fullWidth required />
+          <TextField margin="dense" label="VIN" name="vin" value={form.vin} onChange={handleChange} fullWidth />
+          <TextField margin="dense" label="Color" name="color" value={form.color} onChange={handleChange} fullWidth />
+          <TextField margin="dense" label="Mileage" name="mileage" value={form.mileage} onChange={handleChange} fullWidth type="number" />
+          <TextField margin="dense" label="Notes" name="notes" value={form.notes} onChange={handleChange} fullWidth multiline rows={3} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDialog} disabled={saving}>Cancel</Button>
+          <Button onClick={handleSave} variant="contained" disabled={saving}>{saving ? <CircularProgress size={20} /> : 'Save'}</Button>
+        </DialogActions>
+      </Dialog>
+    </DashboardLayout>
+  );
+};
+
+export default AdminVehiclesPage;

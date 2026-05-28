@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Export Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .button {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .button:hover {
+            background: #1565c0;
+        }
+        .button.success {
+            background: #4caf50;
+        }
+        .button.success:hover {
+            background: #45a049;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Millanium Werksatt PDF Export Test</h1>
+        
+        <div class="info">
+            <strong>Test Information:</strong><br>
+            This page tests the PDF export functionality for the Millanium Werksatt admin dashboard.
+            Click the buttons below to generate test PDF reports.
+        </div>
+        
+        <button class="button" onclick="exportDashboardToPDF()">Export Dashboard PDF</button>
+        <button class="button success" onclick="exportRevenueReport()">Export Revenue Report PDF</button>
+        
+        <div id="status" style="margin-top: 20px; padding: 10px; border-radius: 4px; display: none;"></div>
+    </div>
+
+    <script>
+        // Dummy data for testing
+        const dummyData = {
+            overview: {
+                totalJobs: 150,
+                totalCustomers: 85,
+                totalEmployees: 12,
+                totalAppointments: 45,
+                todayJobs: 8,
+                todayAppointments: 5
+            },
+            revenue: {
+                monthly: 250000,
+                yearly: 3000000,
+                trend: [
+                    { _id: { month: 8, year: 2025 }, revenue: 250000, jobCount: 28 },
+                    { _id: { month: 7, year: 2025 }, revenue: 220000, jobCount: 25 },
+                    { _id: { month: 6, year: 2025 }, revenue: 280000, jobCount: 32 },
+                    { _id: { month: 5, year: 2025 }, revenue: 195000, jobCount: 22 },
+                    { _id: { month: 4, year: 2025 }, revenue: 310000, jobCount: 35 },
+                    { _id: { month: 3, year: 2025 }, revenue: 290000, jobCount: 30 }
+                ]
+            },
+            jobStatusCounts: [
+                { _id: 'Pending', count: 25 },
+                { _id: 'In Progress', count: 35 },
+                { _id: 'Completed', count: 80 },
+                { _id: 'Delivered', count: 10 }
+            ],
+            recentJobs: [
+                {
+                    jobNumber: 'JOB-2025-001',
+                    customer: { firstName: 'John', lastName: 'Doe' },
+                    vehicle: { make: 'Toyota', model: 'Camry' },
+                    status: 'In Progress',
+                    priority: 'High',
+                    createdAt: new Date('2025-08-10')
+                },
+                {
+                    jobNumber: 'JOB-2025-002',
+                    customer: { firstName: 'Jane', lastName: 'Smith' },
+                    vehicle: { make: 'Honda', model: 'Civic' },
+                    status: 'Pending',
+                    priority: 'Medium',
+                    createdAt: new Date('2025-08-09')
+                }
+            ],
+            topEmployees: [
+                {
+                    employee: { firstName: 'Mike', lastName: 'Wilson', position: 'Senior Mechanic' },
+                    completedJobs: 15,
+                    totalRevenue: 85000
+                },
+                {
+                    employee: { firstName: 'Sarah', lastName: 'Brown', position: 'Lead Technician' },
+                    completedJobs: 12,
+                    totalRevenue: 72000
+                }
+            ],
+            serviceTypeStats: [
+                { _id: 'Engine Repair', count: 45, averageRevenue: 15000 },
+                { _id: 'Oil Change', count: 80, averageRevenue: 3500 },
+                { _id: 'Brake Service', count: 35, averageRevenue: 8500 },
+                { _id: 'Transmission', count: 20, averageRevenue: 25000 }
+            ]
+        };
+
+        // Helper function to format currency
+        const formatCurrency = (amount) => {
+            return `LKR ${Number(amount).toLocaleString('en-LK', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            })}`;
+        };
+
+        // Helper function to format date
+        const formatDate = (date) => {
+            return new Date(date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        };
+
+        function showStatus(message, isError = false) {
+            const status = document.getElementById('status');
+            status.style.display = 'block';
+            status.style.backgroundColor = isError ? '#ffebee' : '#e8f5e8';
+            status.style.color = isError ? '#c62828' : '#2e7d32';
+            status.textContent = message;
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+
+        function exportDashboardToPDF() {
+            try {
+                showStatus('Generating dashboard PDF...');
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const pageWidth = doc.internal.pageSize.width;
+                let yPosition = 20;
+
+                // Title
+                doc.setFontSize(20);
+                doc.text('Millanium Werksatt - Dashboard Report', pageWidth / 2, yPosition, { align: 'center' });
+                yPosition += 10;
+                
+                doc.setFontSize(12);
+                doc.text(`Generated on: ${formatDate(new Date())}`, pageWidth / 2, yPosition, { align: 'center' });
+                yPosition += 20;
+
+                // Overview Statistics
+                doc.setFontSize(16);
+                doc.text('Business Overview', 20, yPosition);
+                yPosition += 10;
+
+                const overviewData = [
+                    ['Metric', 'Value'],
+                    ['Total Jobs', dummyData.overview.totalJobs.toString()],
+                    ['Active Customers', dummyData.overview.totalCustomers.toString()],
+                    ['Total Employees', dummyData.overview.totalEmployees.toString()],
+                    ['Total Appointments', dummyData.overview.totalAppointments.toString()],
+                    ['Today\'s Jobs', dummyData.overview.todayJobs.toString()],
+                    ['Today\'s Appointments', dummyData.overview.todayAppointments.toString()]
+                ];
+
+                doc.autoTable({
+                    startY: yPosition,
+                    head: [overviewData[0]],
+                    body: overviewData.slice(1),
+                    theme: 'grid',
+                    headStyles: { fillColor: [41, 128, 185] }
+                });
+
+                yPosition = doc.lastAutoTable.finalY + 20;
+
+                // Revenue Section
+                doc.setFontSize(16);
+                doc.text('Revenue Analysis', 20, yPosition);
+                yPosition += 10;
+
+                const revenueData = [
+                    ['Period', 'Revenue'],
+                    ['Monthly Revenue', formatCurrency(dummyData.revenue.monthly)],
+                    ['Yearly Revenue', formatCurrency(dummyData.revenue.yearly)]
+                ];
+
+                doc.autoTable({
+                    startY: yPosition,
+                    head: [revenueData[0]],
+                    body: revenueData.slice(1),
+                    theme: 'grid',
+                    headStyles: { fillColor: [46, 204, 113] }
+                });
+
+                // Job Status Distribution
+                if (yPosition + 100 > doc.internal.pageSize.height - 20) {
+                    doc.addPage();
+                    yPosition = 20;
+                } else {
+                    yPosition = doc.lastAutoTable.finalY + 20;
+                }
+
+                doc.setFontSize(16);
+                doc.text('Job Status Distribution', 20, yPosition);
+                yPosition += 10;
+
+                const statusData = [['Status', 'Count', 'Percentage']];
+                const totalJobs = dummyData.jobStatusCounts.reduce((sum, item) => sum + item.count, 0);
+
+                dummyData.jobStatusCounts.forEach(item => {
+                    const percentage = ((item.count / totalJobs) * 100).toFixed(1);
+                    statusData.push([item._id, item.count.toString(), `${percentage}%`]);
+                });
+
+                doc.autoTable({
+                    startY: yPosition,
+                    head: [statusData[0]],
+                    body: statusData.slice(1),
+                    theme: 'grid',
+                    headStyles: { fillColor: [230, 126, 34] }
+                });
+
+                const fileName = `Millanium_Werksatt_Dashboard_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(fileName);
+                
+                showStatus('Dashboard PDF exported successfully!');
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showStatus('Error generating PDF: ' + error.message, true);
+            }
+        }
+
+        function exportRevenueReport() {
+            try {
+                showStatus('Generating revenue report PDF...');
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const pageWidth = doc.internal.pageSize.width;
+                let yPosition = 20;
+
+                // Title
+                doc.setFontSize(20);
+                doc.text('Detailed Revenue Report', pageWidth / 2, yPosition, { align: 'center' });
+                yPosition += 10;
+                
+                doc.setFontSize(12);
+                doc.text(`Generated on: ${new Date().toLocaleDateString()}`, pageWidth / 2, yPosition, { align: 'center' });
+                yPosition += 20;
+
+                // Executive Summary
+                doc.setFontSize(16);
+                doc.text('Executive Summary', 20, yPosition);
+                yPosition += 15;
+
+                doc.setFontSize(12);
+                const summaryText = [
+                    `Monthly Revenue: ${formatCurrency(dummyData.revenue.monthly)}`,
+                    `Yearly Revenue: ${formatCurrency(dummyData.revenue.yearly)}`,
+                    `Total Active Jobs: ${dummyData.overview.totalJobs}`,
+                    `Customer Base: ${dummyData.overview.totalCustomers} customers`,
+                    `Employee Count: ${dummyData.overview.totalEmployees} employees`
+                ];
+
+                summaryText.forEach(text => {
+                    doc.text(text, 25, yPosition);
+                    yPosition += 8;
+                });
+
+                yPosition += 10;
+
+                // Revenue by Service Type
+                doc.setFontSize(16);
+                doc.text('Revenue by Service Type', 20, yPosition);
+                yPosition += 10;
+
+                const serviceRevenueData = [['Service Type', 'Jobs Count', 'Average Revenue', 'Total Estimated Revenue']];
+
+                dummyData.serviceTypeStats.forEach(service => {
+                    const totalRevenue = service.count * (service.averageRevenue || 0);
+                    serviceRevenueData.push([
+                        service._id || 'Unknown',
+                        service.count.toString(),
+                        formatCurrency(service.averageRevenue || 0),
+                        formatCurrency(totalRevenue)
+                    ]);
+                });
+
+                doc.autoTable({
+                    startY: yPosition,
+                    head: [serviceRevenueData[0]],
+                    body: serviceRevenueData.slice(1),
+                    theme: 'striped',
+                    headStyles: { fillColor: [41, 128, 185] }
+                });
+
+                const fileName = `Millanium_Werksatt_Revenue_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(fileName);
+                
+                showStatus('Revenue report PDF exported successfully!');
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showStatus('Error generating PDF: ' + error.message, true);
+            }
+        }
+    </script>
+</body>
+</html>
